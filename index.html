@@ -1263,26 +1263,39 @@
 
         function startVibration() {
             // Persistent notification loop:
-            // Vibrate 1: 10 seconds (Android only)
+            // Vibrate pattern for better compatibility
             // Pause: 30 seconds
-            // Vibrate 2: 10 seconds
             // Repeat until status changes to picked-up
+
+            // Vibration pattern: [vibrate, pause] in milliseconds
+            // Pattern = vibrate 1s, pause 500ms, repeat 10 times (~15 seconds total)
+            const vibrationPattern = [
+                1000, 500, 1000, 500, 1000, 500, 1000, 500, 1000, 500,
+                1000, 500, 1000, 500, 1000, 500, 1000, 500, 1000
+            ];
 
             // Try vibration for Android
             if ('vibrate' in navigator) {
-                navigator.vibrate(10000);
+                console.log('Starting vibration notification...');
+                const success = navigator.vibrate(vibrationPattern);
+                if (!success) {
+                    console.warn('Vibration API available but call failed - may need user interaction first');
+                }
+            } else {
+                console.log('Vibration API not supported on this device/browser');
             }
 
             // Play notification sound for iOS/all devices
             playNotificationSound();
 
-            // Repeat every 40 seconds (10s vibrate + 30s pause)
+            // Repeat every 30 seconds
             vibrationInterval = setInterval(() => {
                 if ('vibrate' in navigator) {
-                    navigator.vibrate(10000);
+                    console.log('Repeating vibration notification...');
+                    navigator.vibrate(vibrationPattern);
                 }
                 playNotificationSound();
-            }, 40000);
+            }, 30000);
         }
 
         function playNotificationSound() {
