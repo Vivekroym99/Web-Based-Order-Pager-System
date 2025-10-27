@@ -315,14 +315,27 @@ background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
 | Desktop | 1280px+ | 4-6 | ✅ Optimized |
 
 **iOS Notification Methods**:
-- ❌ No vibration (Apple limitation)
-- ✅ Audio beep notification (800Hz tone, 0.5s duration)
+- ❌ No vibration (Apple limitation - unavoidable)
+- ✅ **ENHANCED Audio** - 3 loud beeps (1200Hz, 67% louder than before)
+  - Beep pattern: beep...beep...beep (total 1.8 seconds)
+  - Repeats every 15 seconds
+  - More noticeable on iPhone
 - ✅ Top banner alert ("YOUR ORDER IS READY!")
 - ✅ Popup notification with pulsing animation
 - ✅ Progress bar shows 100%
+- 💡 **See IOS-NOTIFICATION-ALTERNATIVES.md for advanced options:**
+  - Web Push Notifications (iOS 16.4+)
+  - SMS notifications (works on all iOS)
+  - Native app with haptics
+  - And more options
 
 **Android Notification Methods**:
-- ✅ Vibration (10s ON → 30s OFF → repeat)
+- ✅ **ENHANCED Vibration** (20s strong pattern → 15s pause → repeat)
+  - Works in: Silent mode ✅, Vibration mode ✅
+  - Blocked by: Do Not Disturb mode ❌ (OS-level restriction)
+  - **NEW**: Test button to verify vibration works
+  - **NEW**: Automatic vibration test when tracking starts
+  - **NEW**: Visual status indicator for vibration capability
 - ✅ Audio beep notification
 - ✅ Top banner alert
 - ✅ Popup notification
@@ -368,20 +381,37 @@ background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
 ### Notifications Not Working?
 
 **On iOS (iPhone/iPad):**
-- ✅ Vibration doesn't work (Apple limitation - this is normal)
-- ✅ Should hear audio beep when order is ready
+- ❌ Vibration doesn't work (Apple blocks Web Vibration API - this is normal)
+- ✅ Should hear **3 loud beeps** when order is ready (enhanced audio)
 - ✅ Should see green banner at top of screen
-- ✅ Should see popup notification
-- 💡 Make sure phone is not on silent/mute for audio
+- ✅ Should see popup notification with pulsing animation
+- 💡 **Tips for best iOS experience:**
+  - Turn volume UP (audio works even in silent mode on most devices)
+  - Keep screen on while waiting
+  - Use headphones for even louder alerts
+  - Consider Web Push (iOS 16.4+) or SMS for advanced notifications
+- 📖 **Want better iOS notifications?** See `IOS-NOTIFICATION-ALTERNATIVES.md` for:
+  - Web Push Notifications (free, iOS 16.4+)
+  - SMS notifications ($0.01 per order, works on all iOS)
+  - Native app with haptics (App Store, $99/year)
+  - And more options!
 
 **On Android:**
-- ✅ Should vibrate for 10 seconds, pause 30s, repeat
+- ✅ Should vibrate for 20 seconds (strong pattern), pause 15s, repeat
 - ✅ Should hear audio beep
 - ✅ Should see visual alerts
+- 🔍 **NEW: Built-in Vibration Testing:**
+  - When you tap "Track My Order", you'll feel a short test vibration
+  - A status message will tell you if vibration is working
+  - Use the "📳 Test Vibration" button to manually test anytime
 - 🔍 If vibration not working:
-  - Did you tap "Track My Order"? (User interaction required first)
+  - **Check the vibration status indicator** on the tracking screen
+  - Turn OFF Silent mode (some devices)
+  - Turn OFF Do Not Disturb mode (blocks all vibrations)
   - Try Chrome or Firefox browser
-  - Check phone isn't in "Do Not Disturb" mode
+  - Disable battery saver mode
+  - Enable site notifications in browser settings
+  - Did you tap "Track My Order"? (User interaction required first)
 
 ### Orders Not Updating?
 

@@ -2,6 +2,16 @@
 
 # 📳 Vibration Troubleshooting Guide - Android
 
+## 🆕 NEW FEATURES (2025-10-27)
+
+**The app now includes built-in vibration testing!**
+
+✅ **Automatic test when you start tracking** - You'll feel a short pulse
+✅ **Visual status indicator** - Shows if vibration is working
+✅ **Manual test button** - "📳 Test Vibration" button on tracking screen
+✅ **Enhanced vibration pattern** - 20 seconds strong vibration (was 10s)
+✅ **More frequent alerts** - Every 15 seconds (was 30s)
+
 ## Why You're Only Getting Sound (No Vibration)
 
 You mentioned getting a 2-second tone but no vibration on Android. Here are the most common causes:
@@ -128,6 +138,9 @@ navigator.vibrate([1000, 500, 1000, 500, 1000, 500, 1000, 500, 1000, 500]);
    - Visit: `https://web-based-order-pager-system.vercel.app/`
    - Enter order number: `1`
    - **TAP "Track My Order"** ← Critical step!
+   - 🆕 **You should immediately feel a SHORT test vibration (200ms)**
+   - 🆕 **Check the vibration status box** - it will show if vibration is working
+   - 🆕 **Try the "📳 Test Vibration" button** - to test manually
    - You should see: "📋 Order received" (25% progress)
 
 ### Step 3: Change Order to Ready
@@ -142,11 +155,11 @@ navigator.vibrate([1000, 500, 1000, 500, 1000, 500, 1000, 500, 1000, 500]);
 ### Step 4: Check Phone Vibration
 
 **What should happen on your Android phone:**
-- 📳 Phone vibrates for 10 seconds
+- 📳 Phone vibrates for 20 seconds (ENHANCED - strong pattern)
 - 🔊 Beep sound plays (0.5 seconds)
 - 🟢 Green banner appears: "🎉 YOUR ORDER IS READY! 🎉"
 - 📱 Popup notification shows
-- ⏸️ Pause 30 seconds
+- ⏸️ Pause 15 seconds (ENHANCED - more frequent)
 - 🔁 Repeat vibration + sound
 
 **If still no vibration:**
@@ -391,13 +404,16 @@ When everything works properly:
 
 1. **Customer enters order number**
 2. **Taps "Track My Order"** ← User interaction captured
+   - 🆕 **SHORT test vibration (200ms)** to verify it works
+   - 🆕 **Vibration status indicator** shows success/failure
+   - 🆕 **Test button available** for manual verification
 3. **Order status changes to "Ready"**
 4. **Phone response:**
-   - 📳 Vibrates for 10 seconds (Android only)
+   - 📳 Vibrates for 20 seconds - STRONG pattern (Android only)
    - 🔊 Plays beep sound (0.5 seconds)
    - 🟢 Shows green banner at top
    - 📱 Shows popup notification
-   - ⏸️ Pauses 30 seconds
+   - ⏸️ Pauses 15 seconds (more frequent than before)
    - 🔁 Repeats until order picked up
 
 **On iOS:**

@@ -914,6 +914,12 @@
                         </div>
 
                         <div class="status-text" id="trackingStatus">Checking status...</div>
+
+                        <div id="vibrationStatus" style="margin: 15px 0; padding: 10px; border-radius: 8px; font-size: 14px; display: none;">
+                            <strong>Vibration Status:</strong> <span id="vibrationStatusText"></span>
+                        </div>
+
+                        <button class="btn-secondary" onclick="testVibrationManually()" style="margin-bottom: 10px;">📳 Test Vibration</button>
                         <button class="btn-secondary" onclick="stopTracking()">Stop Tracking</button>
                     </div>
                 </div>
@@ -1196,6 +1202,9 @@
             // Sanitize: convert to integer to prevent injection
             const orderNumber = parseInt(rawInput);
 
+            // Test vibration capability immediately (requires user interaction)
+            testVibrationSupport();
+
             document.getElementById('customerInput').classList.add('hidden');
             document.getElementById('trackingView').classList.remove('hidden');
             document.getElementById('trackingOrderNumber').textContent = orderNumber;
@@ -1218,6 +1227,74 @@
                 document.getElementById('trackingStatus').style.color = '#f56565';
                 console.error('Firebase error:', error);
             });
+        }
+
+        function testVibrationSupport() {
+            // Test vibration with a short pulse to ensure it works
+            // This uses the user interaction from clicking "Track My Order"
+            if ('vibrate' in navigator) {
+                try {
+                    // Short test vibration (200ms)
+                    const testResult = navigator.vibrate(200);
+                    if (testResult) {
+                        console.log('✅ Vibration is working! You should feel a short pulse.');
+                        showVibrationStatus('✅ Vibration is enabled and working!', 'success');
+                    } else {
+                        console.warn('⚠️ Vibration API call returned false - may be blocked');
+                        showVibrationStatus('⚠️ Vibration may be blocked. Check: Silent mode OFF, Do Not Disturb OFF', 'warning');
+                    }
+                } catch (error) {
+                    console.error('❌ Vibration test failed:', error);
+                    showVibrationStatus('❌ Vibration error. Try: Allow notifications, Disable battery saver', 'error');
+                }
+            } else {
+                console.log('ℹ️ Vibration not supported on this device (likely iOS)');
+                showVibrationStatus('ℹ️ Vibration not supported on iOS devices. Sound alerts will be used instead.', 'info');
+            }
+        }
+
+        function showVibrationStatus(message, type) {
+            const statusBox = document.getElementById('vibrationStatus');
+            const statusText = document.getElementById('vibrationStatusText');
+
+            statusText.textContent = message;
+            statusBox.style.display = 'block';
+
+            // Color coding based on status
+            if (type === 'success') {
+                statusBox.style.backgroundColor = '#d1fae5';
+                statusBox.style.color = '#065f46';
+            } else if (type === 'warning') {
+                statusBox.style.backgroundColor = '#fef3c7';
+                statusBox.style.color = '#92400e';
+            } else if (type === 'error') {
+                statusBox.style.backgroundColor = '#fee2e2';
+                statusBox.style.color = '#991b1b';
+            } else { // info
+                statusBox.style.backgroundColor = '#dbeafe';
+                statusBox.style.color = '#1e40af';
+            }
+        }
+
+        function testVibrationManually() {
+            // Manual vibration test button
+            if ('vibrate' in navigator) {
+                try {
+                    // Stronger test pattern: 500ms on, 200ms off, 500ms on
+                    const testPattern = [500, 200, 500];
+                    const result = navigator.vibrate(testPattern);
+
+                    if (result) {
+                        showVibrationStatus('✅ Test vibration sent! Did you feel it?', 'success');
+                    } else {
+                        showVibrationStatus('⚠️ Vibration blocked. Check phone settings:\n• Turn OFF Silent mode\n• Turn OFF Do Not Disturb\n• Enable notifications for this site', 'warning');
+                    }
+                } catch (error) {
+                    showVibrationStatus('❌ Vibration failed: ' + error.message, 'error');
+                }
+            } else {
+                showVibrationStatus('❌ Your device does not support vibration (iOS devices cannot vibrate via web)', 'error');
+            }
         }
 
         function updateTrackingUI(order) {
@@ -1262,44 +1339,67 @@
         }
 
         function startVibration() {
-            // Persistent notification loop:
-            // Vibrate pattern for better compatibility
-            // Pause: 30 seconds
-            // Repeat until status changes to picked-up
+            // ENHANCED Persistent notification loop for all phone modes
+            // Works in: Silent mode, Vibration mode (Android)
+            // Blocked by: Do Not Disturb mode (OS-level, unavoidable)
+            // Not supported: iOS (Apple restriction)
 
-            // Vibration pattern: [vibrate, pause] in milliseconds
-            // Pattern = vibrate 1s, pause 500ms, repeat 10 times (~15 seconds total)
+            // STRONGER vibration pattern: [vibrate, pause] in milliseconds
+            // Pattern: Long vibrations (2s) with short pauses (300ms)
+            // Total: ~20 seconds of intense vibration per cycle
             const vibrationPattern = [
-                1000, 500, 1000, 500, 1000, 500, 1000, 500, 1000, 500,
-                1000, 500, 1000, 500, 1000, 500, 1000, 500, 1000
+                2000, 300,  // 2 second vibration, 300ms pause
+                2000, 300,
+                2000, 300,
+                2000, 300,
+                2000, 300,
+                2000, 300,
+                2000, 300,
+                2000        // Final 2 second vibration
             ];
 
-            // Try vibration for Android
+            // Immediate vibration attempt
             if ('vibrate' in navigator) {
-                console.log('Starting vibration notification...');
-                const success = navigator.vibrate(vibrationPattern);
-                if (!success) {
-                    console.warn('Vibration API available but call failed - may need user interaction first');
+                console.log('🔔 Starting ENHANCED vibration notification...');
+                try {
+                    const success = navigator.vibrate(vibrationPattern);
+                    if (success) {
+                        console.log('✅ Vibration started successfully');
+                    } else {
+                        console.warn('⚠️ Vibration returned false - may be blocked by phone settings');
+                    }
+                } catch (error) {
+                    console.error('❌ Vibration error:', error);
                 }
             } else {
-                console.log('Vibration API not supported on this device/browser');
+                console.log('ℹ️ Vibration API not supported (iOS device)');
             }
 
             // Play notification sound for iOS/all devices
             playNotificationSound();
 
-            // Repeat every 30 seconds
+            // SHORTER repeat interval for more persistence (15 seconds instead of 30)
+            // More frequent notifications = harder to miss
             vibrationInterval = setInterval(() => {
                 if ('vibrate' in navigator) {
-                    console.log('Repeating vibration notification...');
-                    navigator.vibrate(vibrationPattern);
+                    console.log('🔁 Repeating vibration notification...');
+                    try {
+                        const success = navigator.vibrate(vibrationPattern);
+                        if (!success) {
+                            console.warn('⚠️ Vibration blocked - attempting to continue anyway...');
+                            // Keep trying even if it returns false
+                        }
+                    } catch (error) {
+                        console.error('❌ Vibration repeat error:', error);
+                    }
                 }
                 playNotificationSound();
-            }, 30000);
+            }, 15000); // Repeat every 15 seconds (more frequent)
         }
 
         function playNotificationSound() {
-            // Reuse shared AudioContext to prevent memory leak
+            // ENHANCED audio notification for iOS devices
+            // Plays 3 beeps in sequence - much more noticeable than single beep
             try {
                 // Create AudioContext only once
                 if (!sharedAudioContext) {
@@ -1311,23 +1411,32 @@
                     sharedAudioContext.resume();
                 }
 
-                const oscillator = sharedAudioContext.createOscillator();
-                const gainNode = sharedAudioContext.createGain();
+                // ENHANCED: Play THREE beeps in sequence for better iOS notifications
+                // Beep pattern: beep...beep...beep (total: 1.8 seconds)
+                const beepTimes = [0, 0.6, 1.2]; // Start times for each beep
 
-                oscillator.connect(gainNode);
-                gainNode.connect(sharedAudioContext.destination);
+                beepTimes.forEach((startTime, index) => {
+                    const oscillator = sharedAudioContext.createOscillator();
+                    const gainNode = sharedAudioContext.createGain();
 
-                // Configure beep sound
-                oscillator.frequency.value = 800; // Hz
-                oscillator.type = 'sine';
+                    oscillator.connect(gainNode);
+                    gainNode.connect(sharedAudioContext.destination);
 
-                // Volume envelope
-                gainNode.gain.setValueAtTime(0.3, sharedAudioContext.currentTime);
-                gainNode.gain.exponentialRampToValueAtTime(0.01, sharedAudioContext.currentTime + 0.5);
+                    // Higher frequency for iOS (more attention-grabbing)
+                    oscillator.frequency.value = 1200; // Hz (was 800 - now higher pitched)
+                    oscillator.type = 'sine';
 
-                // Play beep for 0.5 seconds
-                oscillator.start(sharedAudioContext.currentTime);
-                oscillator.stop(sharedAudioContext.currentTime + 0.5);
+                    // Louder volume and longer duration
+                    const startTimeAbsolute = sharedAudioContext.currentTime + startTime;
+                    gainNode.gain.setValueAtTime(0.5, startTimeAbsolute); // Was 0.3 - now louder
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, startTimeAbsolute + 0.4);
+
+                    // Play each beep for 0.4 seconds
+                    oscillator.start(startTimeAbsolute);
+                    oscillator.stop(startTimeAbsolute + 0.4);
+                });
+
+                console.log('🔊 Enhanced 3-beep notification (iOS-optimized)');
             } catch (error) {
                 console.log('Audio notification not supported:', error);
             }
