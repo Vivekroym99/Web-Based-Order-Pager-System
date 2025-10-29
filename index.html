@@ -414,22 +414,24 @@
             font-weight: 600;
         }
 
-        .logout-btn {
-            position: fixed;
-            top: 20px;
-            left: 20px;
-            padding: 10px 20px;
-            background: rgba(255,255,255,0.2);
+        .btn-logout {
+            width: 100%;
+            padding: 18px;
+            font-size: 18px;
+            font-weight: 600;
+            background: #ef4444;
             color: white;
-            border: 2px solid white;
+            border: none;
             border-radius: 8px;
             cursor: pointer;
-            font-weight: 600;
-            z-index: 1000;
+            transition: all 0.3s;
+            margin-top: 20px;
         }
 
-        .logout-btn:hover {
-            background: rgba(255,255,255,0.3);
+        .btn-logout:hover {
+            background: #dc2626;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.4);
         }
 
         /* ========== RESPONSIVE DESIGN - MOBILE FIRST ========== */
@@ -563,13 +565,6 @@
             }
 
             /* Fixed Elements */
-            .logout-btn {
-                top: 10px;
-                left: 10px;
-                padding: 8px 12px;
-                font-size: 12px;
-            }
-
             .connection-status {
                 top: 10px;
                 right: 10px;
@@ -596,6 +591,13 @@
             #modalActions button {
                 font-size: 15px;
                 padding: 12px;
+            }
+
+            /* Logout Button */
+            .btn-logout {
+                padding: 14px;
+                font-size: 16px;
+                margin-top: 15px;
             }
         }
 
@@ -681,6 +683,13 @@
             .history-table td {
                 padding: 10px;
                 font-size: 14px;
+            }
+
+            /* Logout Button */
+            .btn-logout {
+                padding: 16px;
+                font-size: 17px;
+                margin-top: 18px;
             }
         }
 
@@ -868,9 +877,6 @@
         <!-- Connection Status -->
         <div class="connection-status" id="connectionStatus">Offline</div>
 
-        <!-- Logout Button -->
-        <button class="logout-btn hidden" id="logoutBtn" onclick="logout()">🚪 Logout</button>
-
         <!-- Login View -->
         <div id="loginView" class="hidden">
             <div class="card" style="max-width: 400px; margin: 100px auto;">
@@ -934,12 +940,24 @@
 
                 <div id="workerMessage" class="hidden"></div>
 
+                <div id="orderSummary" style="display: none; background: #f9fafb; padding: 15px; border-radius: 8px; margin-bottom: 20px; text-align: center;">
+                    <strong>Active Orders:</strong>
+                    <span style="color: #2563eb; margin-left: 10px;">📋 New: <span id="newCount">0</span></span>
+                    <span style="color: #d97706; margin-left: 10px;">👨‍🍳 Preparing: <span id="preparingCount">0</span></span>
+                    <span style="color: #22c55e; margin-left: 10px;">✅ Ready: <span id="readyCount">0</span></span>
+                </div>
+
                 <div class="btn-group">
                     <button class="btn-primary" onclick="createNewOrder()">➕ Create Order</button>
                     <button class="btn-secondary" onclick="loadOrders()">🔄 Refresh</button>
                 </div>
 
-                <div id="ordersContainer"></div>
+                <div id="ordersContainer">
+                    <div class="loader"></div>
+                    <p style="text-align: center; color: #999; margin-top: 20px;">Loading orders...</p>
+                </div>
+
+                <button class="btn-logout" onclick="logout()">🚪 Logout</button>
             </div>
         </div>
 
@@ -978,6 +996,15 @@
                 <label style="display: block; margin-bottom: 10px; color: #666;">Auto-cleanup after (hours):</label>
                 <input type="number" id="cleanupHours" placeholder="24" value="1" min="1" max="168">
 
+                <h3 style="margin-top: 25px; margin-bottom: 15px; color: #333; font-size: 18px;">🕐 Business Hours</h3>
+                <p style="color: #666; font-size: 14px; margin-bottom: 15px;">Order numbers will reset when restaurant opens for a new day</p>
+
+                <label style="display: block; margin-bottom: 10px; color: #666;">Opening Time:</label>
+                <input type="time" id="openingTime" value="09:00">
+
+                <label style="display: block; margin-bottom: 10px; color: #666;">Closing Time:</label>
+                <input type="time" id="closingTime" value="22:00">
+
                 <button class="btn-success" onclick="saveSettings()">💾 Save Settings</button>
 
                 <div class="btn-group" style="margin-top: 20px;">
@@ -991,6 +1018,10 @@
                 <div id="historyContainer">
                     <p style="text-align: center; color: #999;">Loading history...</p>
                 </div>
+            </div>
+
+            <div class="card">
+                <button class="btn-logout" onclick="logout()">🚪 Logout</button>
             </div>
         </div>
     </div>
@@ -1118,7 +1149,6 @@
                     } else {
                         showView('loginView');
                     }
-                    document.getElementById('logoutBtn').classList.remove('hidden');
                     return;
                 }
             }
@@ -1399,7 +1429,7 @@
 
         function playNotificationSound() {
             // ENHANCED audio notification for iOS devices
-            // Plays 3 beeps in sequence - much more noticeable than single beep
+            // Plays a 5-second continuous alert tone - highly noticeable!
             try {
                 // Create AudioContext only once
                 if (!sharedAudioContext) {
@@ -1411,32 +1441,36 @@
                     sharedAudioContext.resume();
                 }
 
-                // ENHANCED: Play THREE beeps in sequence for better iOS notifications
-                // Beep pattern: beep...beep...beep (total: 1.8 seconds)
-                const beepTimes = [0, 0.6, 1.2]; // Start times for each beep
+                // ENHANCED: 5-SECOND CONTINUOUS ALERT TONE
+                // Much more noticeable than short beeps!
+                const oscillator = sharedAudioContext.createOscillator();
+                const gainNode = sharedAudioContext.createGain();
 
-                beepTimes.forEach((startTime, index) => {
-                    const oscillator = sharedAudioContext.createOscillator();
-                    const gainNode = sharedAudioContext.createGain();
+                oscillator.connect(gainNode);
+                gainNode.connect(sharedAudioContext.destination);
 
-                    oscillator.connect(gainNode);
-                    gainNode.connect(sharedAudioContext.destination);
+                // Alert frequency - attention-grabbing tone
+                oscillator.frequency.value = 1200; // Hz - high pitched for iOS
+                oscillator.type = 'sine'; // Smooth sine wave
 
-                    // Higher frequency for iOS (more attention-grabbing)
-                    oscillator.frequency.value = 1200; // Hz (was 800 - now higher pitched)
-                    oscillator.type = 'sine';
+                // Volume control with fade-in and fade-out for smooth sound
+                const startTime = sharedAudioContext.currentTime;
 
-                    // Louder volume and longer duration
-                    const startTimeAbsolute = sharedAudioContext.currentTime + startTime;
-                    gainNode.gain.setValueAtTime(0.5, startTimeAbsolute); // Was 0.3 - now louder
-                    gainNode.gain.exponentialRampToValueAtTime(0.01, startTimeAbsolute + 0.4);
+                // Fade in quickly (0.1 seconds)
+                gainNode.gain.setValueAtTime(0, startTime);
+                gainNode.gain.linearRampToValueAtTime(0.5, startTime + 0.1);
 
-                    // Play each beep for 0.4 seconds
-                    oscillator.start(startTimeAbsolute);
-                    oscillator.stop(startTimeAbsolute + 0.4);
-                });
+                // Hold volume for 4.8 seconds
+                gainNode.gain.setValueAtTime(0.5, startTime + 4.9);
 
-                console.log('🔊 Enhanced 3-beep notification (iOS-optimized)');
+                // Fade out at end (0.1 seconds)
+                gainNode.gain.linearRampToValueAtTime(0, startTime + 5);
+
+                // Play for 5 seconds total
+                oscillator.start(startTime);
+                oscillator.stop(startTime + 5);
+
+                console.log('🔊 5-second alert tone playing (iOS-optimized)');
             } catch (error) {
                 console.log('Audio notification not supported:', error);
             }
@@ -1482,8 +1516,63 @@
         }
 
         // ========== WORKER FUNCTIONS ==========
+        async function checkAndResetForNewDay() {
+            try {
+                // Get settings to check business hours
+                const settingsSnapshot = await database.ref('settings').once('value');
+                const settings = settingsSnapshot.val() || {};
+                const openingTime = settings.openingTime || '09:00';
+
+                // Get last business day from database
+                const lastBusinessDaySnapshot = await database.ref('lastBusinessDay').once('value');
+                const lastBusinessDay = lastBusinessDaySnapshot.val();
+
+                // Get current date as YYYY-MM-DD format
+                const today = new Date();
+                const todayString = today.toISOString().split('T')[0];
+
+                // Check if this is a new business day
+                if (lastBusinessDay !== todayString) {
+                    // New business day detected - reset order counter
+                    console.log(`New business day detected. Last: ${lastBusinessDay}, Today: ${todayString}`);
+
+                    // Archive all remaining orders to history
+                    const ordersSnapshot = await database.ref('orders').once('value');
+                    const orders = ordersSnapshot.val() || {};
+
+                    for (const [num, order] of Object.entries(orders)) {
+                        await database.ref('history/' + num).set({
+                            ...order,
+                            archivedAt: Date.now(),
+                            archivedReason: 'End of business day'
+                        });
+                    }
+
+                    // Clear all orders
+                    await database.ref('orders').remove();
+
+                    // Reset order counter to 0
+                    await database.ref('lastOrderNumber').set(0);
+
+                    // Update last business day
+                    await database.ref('lastBusinessDay').set(todayString);
+
+                    console.log('Order counter reset for new business day');
+                    return true; // Indicates reset occurred
+                }
+
+                return false; // No reset needed
+            } catch (error) {
+                console.error('Error checking business day:', error);
+                return false;
+            }
+        }
+
         async function createNewOrder() {
             try {
+                // Check if we need to reset for new business day
+                await checkAndResetForNewDay();
+
                 const result = await retryOperation(async () => {
                     const lastNumberRef = database.ref('lastOrderNumber');
 
@@ -1531,6 +1620,14 @@
 
         async function loadOrders() {
             try {
+                // Check if we need to reset for new business day
+                const wasReset = await checkAndResetForNewDay();
+
+                if (wasReset) {
+                    // If reset occurred, show message to user
+                    showSuccess('New business day started. Order counter reset to zero.');
+                }
+
                 const snapshot = await database.ref('orders').once('value');
                 const orders = snapshot.val() || {};
 
@@ -1565,20 +1662,49 @@
         function displayOrders(orders) {
             const container = document.getElementById('ordersContainer');
 
-            if (Object.keys(orders).length === 0) {
-                container.innerHTML = '<p style="text-align: center; color: #999; margin-top: 30px;">No active orders</p>';
+            // Filter out picked-up orders to show only active ones
+            const activeOrders = Object.entries(orders)
+                .filter(([_, order]) => order.status !== 'picked-up');
+
+            console.log(`Displaying ${activeOrders.length} active orders out of ${Object.keys(orders).length} total orders`);
+
+            // Calculate status counts
+            const statusCounts = {
+                new: 0,
+                preparing: 0,
+                ready: 0
+            };
+
+            activeOrders.forEach(([_, order]) => {
+                if (statusCounts[order.status] !== undefined) {
+                    statusCounts[order.status]++;
+                }
+            });
+
+            // Update summary display
+            const summaryEl = document.getElementById('orderSummary');
+            if (activeOrders.length > 0) {
+                document.getElementById('newCount').textContent = statusCounts.new;
+                document.getElementById('preparingCount').textContent = statusCounts.preparing;
+                document.getElementById('readyCount').textContent = statusCounts.ready;
+                summaryEl.style.display = 'block';
+            } else {
+                summaryEl.style.display = 'none';
+            }
+
+            if (activeOrders.length === 0) {
+                container.innerHTML = '<p style="text-align: center; color: #999; margin-top: 30px;">No active orders. Click "➕ Create Order" to start.</p>';
                 return;
             }
 
-            const orderCards = Object.entries(orders)
-                .filter(([_, order]) => order.status !== 'picked-up')
-                .sort(([a], [b]) => parseInt(b) - parseInt(a))
+            const orderCards = activeOrders
+                .sort(([a], [b]) => parseInt(a) - parseInt(b)) // Sort ascending (oldest first)
                 .map(([orderNumber, order]) => {
                     const elapsed = Math.floor((Date.now() - order.created) / 60000);
                     // Sanitize order number and status to prevent XSS
                     const safeOrderNum = parseInt(orderNumber);
                     const safeStatus = String(order.status).replace(/[^a-z-]/g, '');
-                    const safeStatusDisplay = safeStatus.replace('-', ' ');
+                    const safeStatusDisplay = safeStatus.replace('-', ' ').toUpperCase();
 
                     return `
                         <div class="order-card ${safeStatus}" onclick="showOrderActions(${safeOrderNum}, '${safeStatus}')">
@@ -1679,6 +1805,12 @@
                 if (settings.cleanupHours) {
                     document.getElementById('cleanupHours').value = settings.cleanupHours;
                 }
+                if (settings.openingTime) {
+                    document.getElementById('openingTime').value = settings.openingTime;
+                }
+                if (settings.closingTime) {
+                    document.getElementById('closingTime').value = settings.closingTime;
+                }
 
             } catch (error) {
                 showError('Failed to load admin data: ' + error.message);
@@ -1728,7 +1860,9 @@
             try {
                 const settings = {
                     restaurantName: document.getElementById('restaurantName').value,
-                    cleanupHours: parseInt(document.getElementById('cleanupHours').value) || 24
+                    cleanupHours: parseInt(document.getElementById('cleanupHours').value) || 24,
+                    openingTime: document.getElementById('openingTime').value || '09:00',
+                    closingTime: document.getElementById('closingTime').value || '22:00'
                 };
 
                 await database.ref('settings').set(settings);
