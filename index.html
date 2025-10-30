@@ -901,7 +901,7 @@
         </div>
 
         <!-- Customer View -->
-        <div id="customerView" class="hidden">
+        <div id="customerView">
             <div class="card">
                 <h1>🍽️ Order Tracker</h1>
                 <p class="subtitle">Enter your order number to track</p>
@@ -1121,6 +1121,7 @@
 
         // ========== AUTHENTICATION ==========
         function checkAuth() {
+            console.log('🔐 Checking authentication...');
             const params = new URLSearchParams(window.location.search);
             const page = params.get('page');
             const path = window.location.pathname;
@@ -1130,7 +1131,10 @@
             const isAdmin = page === 'admin' || path.includes('/admin');
             const isCustomer = !isWorker && !isAdmin;
 
+            console.log('Page type:', { isWorker, isAdmin, isCustomer, page, path });
+
             if (isCustomer) {
+                console.log('👤 Showing customer view');
                 showView('customerView');
                 return;
             }
@@ -1518,10 +1522,12 @@
         // ========== WORKER FUNCTIONS ==========
         async function checkAndResetForNewDay() {
             try {
+                console.log('📅 Checking for new business day...');
                 // Get settings to check business hours
                 const settingsSnapshot = await database.ref('settings').once('value');
                 const settings = settingsSnapshot.val() || {};
                 const openingTime = settings.openingTime || '09:00';
+                console.log('⏰ Business hours:', { openingTime, closingTime: settings.closingTime || '22:00' });
 
                 // Get last business day from database
                 const lastBusinessDaySnapshot = await database.ref('lastBusinessDay').once('value');
@@ -1531,10 +1537,12 @@
                 const today = new Date();
                 const todayString = today.toISOString().split('T')[0];
 
+                console.log('📆 Date check:', { lastBusinessDay, todayString });
+
                 // Check if this is a new business day
                 if (lastBusinessDay !== todayString) {
                     // New business day detected - reset order counter
-                    console.log(`New business day detected. Last: ${lastBusinessDay}, Today: ${todayString}`);
+                    console.log(`🆕 New business day detected. Last: ${lastBusinessDay}, Today: ${todayString}`);
 
                     // Archive all remaining orders to history
                     const ordersSnapshot = await database.ref('orders').once('value');
@@ -1944,8 +1952,11 @@
 
         // ========== INITIALIZATION ==========
         window.addEventListener('load', () => {
+            console.log('🚀 Application loading...');
+            console.log('Firebase initialized:', firebase.apps.length > 0);
             checkAuth();
             startCleanupScheduler();
+            console.log('✅ Application loaded successfully');
 
             // Handle enter key for login
             document.getElementById('pinInput')?.addEventListener('keypress', (e) => {
